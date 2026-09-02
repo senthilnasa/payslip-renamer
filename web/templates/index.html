@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payslip ZIP Renamer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .upload-area {
+            border: 2px dashed #bdc3c7;
+            border-radius: 8px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: #f8f9fa;
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            border-color: #3498db;
+            background-color: #e3f2fd;
+        }
+
+        .upload-area.active {
+            border-color: #27ae60;
+            background-color: #e8f5e9;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .upload-area p {
+            color: #7f8c8d;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+
+        .divider {
+            text-align: center;
+            color: #bdc3c7;
+            margin: 15px 0;
+            font-size: 12px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+        }
+
+        .button:hover:not(:disabled) {
+            background-color: #2980b9;
+        }
+
+        .button:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        .file-info {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .file-info.show {
+            display: block;
+        }
+
+        .file-info p {
+            color: #2c3e50;
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .file-info strong {
+            color: #2c3e50;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .button-process {
+            flex: 1;
+            background-color: #27ae60;
+            padding: 12px;
+            font-size: 16px;
+        }
+
+        .button-process:hover:not(:disabled) {
+            background-color: #229954;
+        }
+
+        .button-clear {
+            background-color: #e74c3c;
+            padding: 12px 20px;
+        }
+
+        .button-clear:hover:not(:disabled) {
+            background-color: #c0392b;
+        }
+
+        .status {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 6px;
+            display: none;
+            margin-bottom: 20px;
+        }
+
+        .status.show {
+            display: block;
+        }
+
+        .status-message {
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .status.processing {
+            color: #3498db;
+        }
+
+        .status.processing .spinner {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid #3498db;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin-right: 8px;
+        }
+
+        .status.success {
+            background-color: #e8f5e9;
+            color: #27ae60;
+            border: 1px solid #81c784;
+        }
+
+        .status.error {
+            background-color: #ffebee;
+            color: #e74c3c;
+            border: 1px solid #ef5350;
+        }
+
+        .status-title {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .status-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .stat-item {
+            padding: 8px;
+            background-color: rgba(255, 255, 255, 0.5);
+            border-radius: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-bottom: 3px;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .error-list {
+            background-color: rgba(255, 255, 255, 0.5);
+            border-radius: 4px;
+            padding: 10px;
+            margin-top: 10px;
+        }
+
+        .error-item {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            font-size: 13px;
+        }
+
+        .error-item:last-child {
+            border-bottom: none;
+        }
+
+        .error-filename {
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .error-reason {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .button-download {
+            background-color: #27ae60;
+            padding: 12px 20px;
+            font-size: 16px;
+            width: 100%;
+        }
+
+        .button-download:hover {
+            background-color: #229954;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .status-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .upload-area {
+                padding: 30px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📦 Payslip ZIP Renamer</h1>
+            <p>Upload your payslip ZIP file to rename employee PDFs and generate the processed ZIP.</p>
+        </div>
+
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📦</div>
+            <p><strong>Drop ZIP file here</strong></p>
+            <div class="divider">or</div>
+            <button class="button" id="chooseFileBtn">Choose ZIP File</button>
+            <input type="file" id="fileInput" class="file-input" accept=".zip">
+        </div>
+
+        <div class="file-info" id="fileInfo">
+            <p><strong>Selected File:</strong></p>
+            <p id="fileName" style="margin-left: 10px; color: #2980b9; font-weight: 500;"></p>
+            <p><strong>File Size:</strong></p>
+            <p id="fileSize" style="margin-left: 10px; color: #2980b9;"></p>
+        </div>
+
+        <div class="action-buttons" id="actionButtons" style="display: none;">
+            <button class="button button-process" id="processBtn">Process & Download</button>
+            <button class="button button-clear" id="clearBtn">Clear</button>
+        </div>
+
+        <div class="status" id="status"></div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const chooseFileBtn = document.getElementById('chooseFileBtn');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileNameEl = document.getElementById('fileName');
+        const fileSizeEl = document.getElementById('fileSize');
+        const actionButtons = document.getElementById('actionButtons');
+        const processBtn = document.getElementById('processBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const statusEl = document.getElementById('status');
+
+        let selectedFile = null;
+
+        chooseFileBtn.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFileSelect(e.target.files[0]);
+            }
+        });
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('active');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('active');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('active');
+            if (e.dataTransfer.files.length > 0) {
+                handleFileSelect(e.dataTransfer.files[0]);
+            }
+        });
+
+        clearBtn.addEventListener('click', () => {
+            selectedFile = null;
+            fileInput.value = '';
+            fileInfo.classList.remove('show');
+            actionButtons.style.display = 'none';
+            statusEl.classList.remove('show');
+            uploadArea.classList.remove('active');
+        });
+
+        processBtn.addEventListener('click', processFile);
+
+        function handleFileSelect(file) {
+            if (!file.name.toLowerCase().endsWith('.zip')) {
+                showStatus('Invalid file type. Please select a ZIP file.', 'error');
+                return;
+            }
+
+            selectedFile = file;
+            fileNameEl.textContent = file.name;
+            fileSizeEl.textContent = formatFileSize(file.size);
+            fileInfo.classList.add('show');
+            actionButtons.style.display = 'flex';
+            statusEl.classList.remove('show');
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        async function processFile() {
+            if (!selectedFile) return;
+
+            processBtn.disabled = true;
+            clearBtn.disabled = true;
+            showStatus('<div class="spinner"></div>Processing payslips...', 'processing');
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            try {
+                const response = await fetch('/api/process', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    downloadFile(blob, 'Payslip_Updated.zip');
+                    showStatus('✓ Processing completed successfully!', 'success');
+                    selectedFile = null;
+                    fileInput.value = '';
+                    fileInfo.classList.remove('show');
+                    actionButtons.style.display = 'none';
+                } else if (response.status === 400) {
+                    const error = await response.json();
+                    let errorMsg = error.error || 'Processing failed';
+                    let html = `<div class="status-title">✗ Processing Failed</div><p>${escapeHtml(errorMsg)}</p>`;
+
+                    if (error.totalPDFs || error.renamed || error.failedFiles) {
+                        html += '<div class="status-stats">';
+                        if (error.totalPDFs) html += `<div class="stat-item"><div class="stat-label">Total PDFs</div><div class="stat-value">${error.totalPDFs}</div></div>`;
+                        if (error.renamed) html += `<div class="stat-item"><div class="stat-label">Renamed</div><div class="stat-value">${error.renamed}</div></div>`;
+                        html += '</div>';
+                    }
+
+                    if (error.failedFiles && error.failedFiles.length > 0) {
+                        html += '<div class="error-list"><strong style="display: block; margin-bottom: 10px;">Failed Files:</strong>';
+                        error.failedFiles.forEach(f => {
+                            html += `<div class="error-item"><div class="error-filename">❌ ${escapeHtml(f.Filename)}</div><div class="error-reason">${escapeHtml(f.Reason)}</div></div>`;
+                        });
+                        html += '</div>';
+                    }
+
+                    if (error.duplicateIDs && error.duplicateIDs.length > 0) {
+                        html += `<div class="error-list" style="margin-top: 10px;"><strong style="display: block; margin-bottom: 10px;">Duplicate Employee IDs:</strong><div class="error-item">${error.duplicateIDs.join(', ')}</div></div>`;
+                    }
+
+                    showStatus(html, 'error');
+                } else {
+                    showStatus('Server error. Please try again.', 'error');
+                }
+            } catch (err) {
+                showStatus('Network error. Please check your connection.', 'error');
+                console.error(err);
+            } finally {
+                processBtn.disabled = false;
+                clearBtn.disabled = false;
+            }
+        }
+
+        function showStatus(message, type) {
+            statusEl.innerHTML = message;
+            statusEl.className = `status show ${type}`;
+            statusEl.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function downloadFile(blob, filename) {
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+    </script>
+</body>
+</html>

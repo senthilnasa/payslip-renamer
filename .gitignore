@@ -1,0 +1,94 @@
+# Go
+*.exe
+*.exe~
+*.dll
+*.so
+*.so.*
+*.dylib
+go.sum
+
+# Build & Test
+bin/
+dist/
+build/
+*.out
+*.test
+.coverage
+coverage.txt
+coverage.html
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.iml
+.gradle/
+
+# JetBrains
+*.iws
+*.ipr
+.idea/
+out/
+
+# Go Workspace
+.vscode/settings.json
+.vscode/launch.json
+
+# Temporary & Local
+*.tmp
+*.temp
+temp/
+tmp/
+local.env
+.env.local
+
+# Docker
+docker-compose.override.yml
+.dockerignore
+
+# OS
+.DS_Store
+Thumbs.db
+.windows
+*.swp
+*.swo
+*~
+.AppleDouble
+.LSOverride
+
+# Archives
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
+
+# Logs
+*.log
+logs/
+
+# Node (if any frontend build tools added later)
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Python (if any scripts added)
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+env/
+
+# Git
+.git/
+.gitattributes
+
+# Project-specific
+payslip-renamer
+payslip-renamer.exe
+*.pdf
+test-output/
+test-data/
