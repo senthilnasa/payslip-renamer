@@ -11,7 +11,7 @@
   - Routes: GET /, GET /health, POST /api/process
 
 - [x] **internal/config/config.go** - Configuration management
-  - PORT (default 8080)
+  - PORT (default 8099)
   - MAX_UPLOAD_SIZE (default 500MB, configurable)
   - MAX_PROCESSING_TIME (default 300s)
   - Environment variable support
@@ -73,7 +73,7 @@
 
 - [x] **docker-compose.yml** - Service orchestration
   - Application service
-  - Port mapping (8080:8080)
+  - Port mapping (8099:8099)
   - Environment configuration
   - Restart policy (unless-stopped)
   - Health check
@@ -301,7 +301,7 @@ To start using it:
 
 ```bash
 docker compose up --build
-# Navigate to http://localhost:8080
+# Navigate to http://localhost:8099
 ```
 
 All requirements from the specification have been implemented and verified.

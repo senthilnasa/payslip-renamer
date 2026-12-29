@@ -91,7 +91,7 @@ func findPDFsInZip(reader *zip.ReadCloser) (string, []*zip.File, error) {
 	var pdfFiles []*zip.File
 
 	for _, file := range reader.File {
-		parts := strings.Split(filepath.ToSlash(file.Name), "/")
+		parts := strings.Split(strings.ReplaceAll(file.Name, `\`, "/"), "/")
 
 		if len(parts) > 0 && (parts[0] == "Payslip" || payslipDir == "Payslip") {
 			payslipDir = "Payslip"
@@ -119,7 +119,7 @@ func extractAndRenameFiles(reader *zip.ReadCloser, payslipDir string, extractDir
 	var duplicates []string
 
 	for _, file := range reader.File {
-		parts := strings.Split(filepath.ToSlash(file.Name), "/")
+		parts := strings.Split(strings.ReplaceAll(file.Name, `\`, "/"), "/")
 
 		if len(parts) < 2 || parts[0] != payslipDir || file.FileInfo().IsDir() {
 			continue
@@ -147,7 +147,7 @@ func extractAndRenameFiles(reader *zip.ReadCloser, payslipDir string, extractDir
 			continue
 		}
 
-		srcFile, err := reader.Open(file.Name)
+		srcFile, err := file.Open()
 		if err != nil {
 			failedFiles = append(failedFiles, FailedFile{
 				Filename: fileName,

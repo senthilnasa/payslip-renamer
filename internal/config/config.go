@@ -14,7 +14,7 @@ type Config struct {
 
 func Load() *Config {
 	cfg := &Config{
-		Port:              8080,
+		Port:              8099,
 		MaxUploadSize:     500 * 1024 * 1024, // 500MB
 		MaxProcessingTime: 300,                // 5 minutes
 	}

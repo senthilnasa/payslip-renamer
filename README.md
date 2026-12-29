@@ -39,7 +39,7 @@ docker compose up --build
 The application will be available at:
 
 ```
-http://localhost:8080
+http://localhost:8099
 ```
 
 ### Configuration
@@ -48,7 +48,7 @@ Environment variables can be configured in `docker-compose.yml`:
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `PORT` | 8080 | Server port |
+| `PORT` | 8099 | Server port |
 | `MAX_UPLOAD_SIZE` | 524288000 | Maximum upload size in bytes (500 MB) |
 | `MAX_PROCESSING_TIME` | 300 | Maximum processing time in seconds (5 minutes) |
 

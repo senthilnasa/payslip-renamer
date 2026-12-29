@@ -55,6 +55,12 @@ func Process(cfg *config.Config) http.HandlerFunc {
 			return
 		}
 
+		if _, err := file.Seek(0, io.SeekStart); err != nil {
+			http.Error(w, "Unable to process the uploaded ZIP", http.StatusInternalServerError)
+			log.Printf("Failed to rewind upload: %v", err)
+			return
+		}
+
 		tempDir, err := os.MkdirTemp("", "payslip-*")
 		if err != nil {
 			http.Error(w, "Unable to process the uploaded ZIP", http.StatusInternalServerError)
@@ -90,12 +96,12 @@ func Process(cfg *config.Config) http.HandlerFunc {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusBadRequest)
 
-			response := map[string]any{
-				"error":        err.Error(),
-				"totalPDFs":    result.TotalPDFs,
-				"renamed":      result.SuccessCount,
-				"failedFiles":  result.FailedFiles,
-				"duplicateIDs": result.DuplicateIDs,
+			response := map[string]any{"error": err.Error()}
+			if result != nil {
+				response["totalPDFs"] = result.TotalPDFs
+				response["renamed"] = result.SuccessCount
+				response["failedFiles"] = result.FailedFiles
+				response["duplicateIDs"] = result.DuplicateIDs
 			}
 			json.NewEncoder(w).Encode(response)
 			return

@@ -26,12 +26,12 @@ RUN chown -R appuser:appuser /app
 
 USER appuser
 
-EXPOSE 8080
+EXPOSE 8099
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD wget --quiet --tries=1 --spider http://localhost:8080/health || exit 1
+    CMD wget --quiet --tries=1 --spider http://localhost:8099/health || exit 1
 
-ENV PORT=8080 \
+ENV PORT=8099 \
     MAX_UPLOAD_SIZE=524288000 \
     MAX_PROCESSING_TIME=300
 

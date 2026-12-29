@@ -45,7 +45,7 @@ docker compose up --build
 The application will be available at:
 
 ```
-http://localhost:8080
+http://localhost:8099
 ```
 
 ### Stop the Application
@@ -102,7 +102,7 @@ docker compose down
 ### Health Check
 
 ```bash
-curl http://localhost:8080/health
+curl http://localhost:8099/health
 ```
 
 Response:
@@ -113,7 +113,7 @@ Response:
 ### Process Payslips
 
 ```bash
-curl -X POST -F "file=@payslip.zip" http://localhost:8080/api/process
+curl -X POST -F "file=@payslip.zip" http://localhost:8099/api/process
 ```
 
 **Success (200)**
@@ -129,7 +129,7 @@ Environment variables in `docker-compose.yml`:
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `PORT` | 8080 | Server port |
+| `PORT` | 8099 | Server port |
 | `MAX_UPLOAD_SIZE` | 524288000 | Max upload (bytes) - 500MB |
 | `MAX_PROCESSING_TIME` | 300 | Processing timeout (seconds) |
 
@@ -150,7 +150,7 @@ Current date: **September 2, 2026**
 
 ### Processing
 
-1. Upload ZIP to http://localhost:8080
+1. Upload ZIP to http://localhost:8099
 2. Server extracts PDFs from `Payslip/` directory
 3. Renames each PDF by extracting employee ID
 4. Detects previous month: **August 2026**
@@ -193,7 +193,7 @@ go test ./... -v
 **Stage 2: Runtime (alpine:3.20)**
 - Copies binary & web templates
 - Creates non-root `appuser` (uid 1000)
-- Exposes port 8080
+- Exposes port 8099
 - Health check enabled
 
 ### Health Check
@@ -218,7 +218,7 @@ Logs:
 
 ## Troubleshooting
 
-### "Port 8080 already in use"
+### "Port 8099 already in use"
 
 ```bash
 docker compose down  # Stop existing containers
@@ -283,7 +283,7 @@ Requires:
 ## Next Steps
 
 1. Start application: `docker compose up --build`
-2. Open browser: http://localhost:8080
+2. Open browser: http://localhost:8099
 3. Upload sample ZIP file with PDFs
 4. Verify output ZIP is generated and downloads
 5. Check logs: `docker compose logs`
